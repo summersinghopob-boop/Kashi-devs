@@ -3,7 +3,7 @@ export const LINKS = {
   instagram: 'https://instagram.com',
   discord: 'https://discord.gg',
   youtube: 'https://youtube.com',
-  whatsapp: 'https://wa.me'
+  dm: 'https://ig.me'
 }
 
 // YouTube Shorts video IDs (the part after /shorts/). Replace with your own edits.
