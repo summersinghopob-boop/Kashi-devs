@@ -251,4 +251,134 @@ export default function App() {
     </div>
   )
 }
-  
+function Poll({ notify }) {
+  const [poll, setPoll] = useState(null)
+  const [voted, setVoted] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  const load = useCallback(async () => {
+    const { data } = await supabase.from('polls').select('*').eq('is_active', true).order('created_at', { ascending: true }).limit(1).maybeSingle()
+    if (data) { setPoll(data); setVoted(localStorage.getItem('kd_voted_' + data.id)) }
+    setLoading(false)
+  }, [])
+
+  useEffect(() => {
+    load()
+    const t = setInterval(load, 8000)
+    return () => clearInterval(t)
+  }, [load])
+
+  async function vote(i) {
+    if (voted !== null) return
+    const { data, error } = await supabase.rpc('cast_vote', { p_poll_id: poll.id, p_option_index: i })
+    if (error) return notify('Vote failed. Please try again.', 'err')
+    try { localStorage.setItem('kd_voted_' + poll.id, String(i)) } catch {}
+    setVoted(String(i))
+    setPoll({ ...poll, options: data })
+    notify('Vote counted!')
+  }
+
+  if (loading) return <div className="glass p-6 text-white/60">Loading poll...</div>
+  if (!poll) return <div className="glass p-6 text-white/60">No active poll right now.</div>
+  const total = poll.options.reduce((s, o) => s + (o.votes || 0), 0) || 1
+
+  return (
+    <div className="glass space-y-3 p-6">
+      <h3 className="font-display text-xl font-semibold">{poll.question}</h3>
+      <p className="text-sm text-white/55">{voted !== null ? 'Thanks for voting. Results update live.' : 'Pick one to see the results.'}</p>
+      {poll.options.map((o, i) => {
+        const pct = Math.round(((o.votes || 0) / total) * 100)
+        const mine = voted === String(i)
+        return (
+          <button key={i} onClick={() => vote(i)} disabled={voted !== null}
+            className={`relative w-full overflow-hidden rounded-xl border px-4 py-3 text-left text-sm transition ${mine ? 'border-amber shadow-amber' : 'border-white/10 hover:border-cyan'}`}>
+            <span className="absolute inset-y-0 left-0 bg-cyan/15 transition-all duration-700" style={{ width: voted !== null ? pct + '%' : '0%' }} />
+            <span className="relative flex justify-between">
+              <span className="font-medium">{o.label}</span>
+              {voted !== null && <span className="text-white/70">{pct}% · {o.votes}</span>}
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+function Demo({ notify }) {
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8" id="demo">
+      <h2 className="font-display text-3xl font-bold">Sample custom features we can build</h2>
+      <p className="mt-2 max-w-xl text-white/60">Every website is custom-designed for your channel. Add live fan polls, clip submission boxes, sponsor media kits, setup gear lists, or anything else you want.</p>
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <ClipForm notify={notify} />
+        <Poll notify={notify} />
+      </div>
+    </section>
+  )
+}
+
+function Pricing({ notify }) {
+  const [f, setF] = useState({ name: '', contact: '', budget: '', message: '' })
+  const [busy, setBusy] = useState(false)
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+
+  async function submit(e) {
+    e.preventDefault()
+    setBusy(true)
+    const { error } = await supabase.from('sponsor_inquiries').insert({
+      name: f.name.trim(), contact: f.contact.trim(), package: 'Custom Creator Bundle',
+      budget: f.budget || null, message: f.message.trim()
+    })
+    setBusy(false)
+    if (error) return notify('Could not send your inquiry. Please try again.', 'err')
+    setF({ name: '', contact: '', budget: '', message: '' })
+    notify('Inquiry sent! We will reply within 24 hours.')
+  }
+
+  return (
+    <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8" id="pricing">
+      <h2 className="font-display text-3xl font-bold">Start with one custom bundle</h2>
+      <div className="mt-8 grid gap-5 md:grid-cols-2">
+        <div className="relative rounded-2xl border border-amber/60 bg-white/ p-7 shadow-amber backdrop-blur-md">
+          <h3 className="font-display text-xl font-semibold">Custom Creator Bundle</h3>
+          <p className="mt-3 font-display text-5xl font-bold text-amber">₹2,999</p>
+          <p className="mt-1 text-sm text-white/55">One-time (50% advance). UPI accepted.</p>
+          <ul className="mt-6 space-y-3 text-sm text-white/80">
+            {['100% custom website designed around your brand & colors', 'Custom features: fan polls, clip box, sponsor kit, or gear list', '5 viral CapCut Reels / Shorts with Hinglish hooks', 'Deployed live on your own link, mobile-first', 'Delivery in 5–7 days'].map((t) => (
+              <li key={t} className="flex gap-3"><span className="text-cyan">✓</span>{t}</li>
+            ))}
+          </ul>
+          <a href={LINKS.dm} target="_blank" rel="noreferrer" className="btn-ghost mt-8 w-full">DM us on Instagram (@kashidevs)</a>
+        </div>
+        <form onSubmit={submit} className="glass space-y-3 p-7">
+          <h3 className="font-display text-xl font-semibold">Request your custom site</h3>
+          <input className="field" placeholder="Your name or channel" value={f.name} onChange={set('name')} required maxLength={100} />
+          <input className="field" placeholder="Instagram handle, Discord or email" value={f.contact} onChange={set('contact')} required minLength={3} maxLength={150} />
+          <select className="field" value={f.budget} onChange={set('budget')}>
+            <option value="">Budget (optional)</option>
+            <option>₹2,999 (Custom Bundle)</option><option>₹3,000 – ₹7,000 (Advanced Web App)</option><option>₹7,000+</option>
+          </select>
+          <textarea className="field min-h-[110px]" placeholder="Tell us about your channel, favorite colors, and custom features you want" value={f.message} onChange={set('message')} required maxLength={2000} />
+          <button className="btn-cyan w-full" disabled={busy}>{busy ? 'Sending...' : 'Send request'}</button>
+        </form>
+      </div>
+    </section>
+  )
+}
+
+export default function App() {
+  const [toast, notify] = useToast()
+  return (
+    <div className="min-h-screen">
+      <Hero />
+      <Reels />
+      <Demo notify={notify} />
+      <Pricing notify={notify} />
+      <footer className="border-t border-white/10 px-5 py-8 text-center text-sm text-white/45">
+        © {new Date().getFullYear()} Kashi Devs. Custom sites &amp; edits for Indian creators.
+      </footer>
+      <Toast toast={toast} />
+    </div>
+  )
+    }
+                                                                                                         
