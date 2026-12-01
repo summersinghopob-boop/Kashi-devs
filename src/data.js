@@ -1,6 +1,6 @@
 // Edit these to your real handles and your best edits.
 export const LINKS = {
-  instagram: 'https://instagram.com',
+  instagram: 'https://www.instagram.com/kashidevs?knvt=anR3Ymp5MWY2bXN6',
   discord: 'https://discord.gg',
   youtube: 'https://youtube.com',
   dm: 'https://ig.me'
