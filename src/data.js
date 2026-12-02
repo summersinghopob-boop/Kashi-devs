@@ -1,8 +1,7 @@
 export const LINKS = {
-  instagram: 'https://www.instagram.com/kashidevs?knvt=anR3Ymp5MWY2bXN6',
-  dm: 'ig.me/m/kashidevs',
-  discord: 'https://discord.gg',
-  youtube: 'https://youtube.com'
+  instagram: 'https://instagram.com',
+  dm: 'https://ig.me',
+  discord: 'https://ig.me'
 }
 
 export const REELS = [
