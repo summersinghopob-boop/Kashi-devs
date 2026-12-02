@@ -47,7 +47,7 @@ function Hero() {
           <a href="#demo" className="btn-ghost">Try interactive features</a>
         </div>
         <div className="mt-10 flex flex-wrap gap-2">
-          {[['Instagram (@kashidevs)', LINKS.instagram], ['DM to Start', LINKS.dm]].map(([n, h]) => (
+                    {[['Instagram (@kashidevs)', LINKS.instagram], ['DM to Start', LINKS.dm], ['Discord', LINKS.discord]].map(([n, h]) => 
             <a key={n} href={h} target="_blank" rel="noreferrer" className="rounded-full border border-white/10 px-4 py-2 text-sm text-white/70 transition hover:border-cyan hover:text-cyan">{n}</a>
           ))}
         </div>
