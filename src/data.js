@@ -1,6 +1,6 @@
 export const LINKS = {
   instagram: 'https://www.instagram.com/kashidevs?knvt=anR3Ymp5MWY2bXN6',
-  dm: 'https://instagram.com',
+  dm: 'ig.me/m/kashidevs',
   discord: 'https://discord.gg',
   youtube: 'https://youtube.com'
 }
