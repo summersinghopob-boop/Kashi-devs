@@ -11,4 +11,4 @@ export const REELS = [
   { id: 'dQw4w9WgXcQ', title: 'Rank push recap' }
 ]
 
-export const PIN_KEY = 'kd_admin_pin'
+export const PIN_KEY = 'KD-4827'
